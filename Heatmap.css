@@ -1,0 +1,194 @@
+.heatmap {
+  --cell-size: 12px;
+  --cell-gap: 3px;
+  --weekday-width: 28px;
+  --calendar-cell-size: 36px;
+  --calendar-gap: 6px;
+  --radius-cell: 3px;
+  --radius-cell-calendar: 10px;
+
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.heatmap__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.heatmap__title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.heatmap__scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.heatmap__months {
+  position: relative;
+  height: 16px;
+  margin-left: calc(var(--weekday-width) + var(--cell-gap));
+}
+
+.heatmap__month {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.heatmap__body {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* 横向滚动时周几标签固定在左侧 */
+.heatmap__body .heatmap__weekdays {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--weekday-width) + var(--cell-gap));
+  padding-right: var(--cell-gap);
+  background-color: var(--surface);
+}
+
+.heatmap__weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell-size));
+  gap: var(--cell-gap);
+  width: var(--weekday-width);
+  line-height: var(--cell-size);
+  white-space: nowrap;
+}
+
+.heatmap__grid {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell-size));
+  grid-auto-columns: var(--cell-size);
+  grid-auto-flow: column;
+  gap: var(--cell-gap);
+}
+
+.heatmap__cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-radius: var(--radius-cell);
+  background-color: var(--level-0);
+  transition:
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.heatmap__cell--empty {
+  background-color: transparent;
+}
+
+.heatmap__cell--level-1 {
+  background-color: var(--level-1);
+}
+
+.heatmap__cell--level-2 {
+  background-color: var(--level-2);
+}
+
+.heatmap__cell--level-3 {
+  background-color: var(--level-3);
+}
+
+.heatmap__cell--level-4 {
+  background-color: var(--level-4);
+}
+
+.heatmap__grid .heatmap__cell:not(.heatmap__cell--empty):hover {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.15);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 2px 8px rgba(28, 27, 25, 0.18);
+}
+
+/* 周 / 月视图：日历网格，行为周、列为周一至周日 */
+.heatmap__weekdays--row {
+  grid-template-rows: none;
+  grid-template-columns: repeat(7, var(--calendar-cell-size));
+  gap: var(--calendar-gap);
+  width: auto;
+  line-height: 1.5;
+  text-align: center;
+  margin-bottom: var(--space-1);
+}
+
+.heatmap__grid--calendar {
+  grid-template-rows: none;
+  grid-template-columns: repeat(7, var(--calendar-cell-size));
+  grid-auto-columns: auto;
+  grid-auto-flow: row;
+  gap: var(--calendar-gap);
+}
+
+.heatmap__grid--calendar .heatmap__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--calendar-cell-size);
+  height: var(--calendar-cell-size);
+  border-radius: var(--radius-cell-calendar);
+  color: var(--on-level-soft);
+}
+
+.heatmap__grid--calendar .heatmap__cell--level-3,
+.heatmap__grid--calendar .heatmap__cell--level-4 {
+  color: var(--on-level-strong);
+}
+
+.heatmap__grid--calendar .heatmap__cell:not(.heatmap__cell--empty):hover {
+  transform: scale(1.06);
+}
+
+.heatmap__day {
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.heatmap__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cell-gap);
+  margin-top: var(--space-4);
+}
+
+.heatmap__tooltip {
+  position: fixed;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-pop);
+  z-index: 10;
+  animation: heatmap-tooltip-in var(--duration) var(--ease);
+}
+
+@keyframes heatmap-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 8px));
+  }
+}

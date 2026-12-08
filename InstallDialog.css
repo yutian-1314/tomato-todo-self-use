@@ -1,0 +1,79 @@
+.install {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: rgba(28, 27, 25, 0.4);
+}
+
+.install__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.install__close {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.install__close:hover {
+  background-color: var(--surface-subtle);
+}
+
+.install__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.install__text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.install__action {
+  text-decoration: none;
+}
+
+.install__later {
+  align-self: center;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.install__later:hover {
+  color: var(--text);
+}
+
+@media (min-width: 640px) {
+  .install {
+    align-items: center;
+  }
+}

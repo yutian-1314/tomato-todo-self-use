@@ -1,0 +1,156 @@
+.statistics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.statistics__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .statistics__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5);
+}
+
+.stat--hero {
+  gap: var(--space-2);
+}
+
+.stat__value--hero {
+  font-size: 32px;
+}
+
+.stat__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.stat__value {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.stat__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stat__growth {
+  margin-left: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__growth--up {
+  color: var(--accent-strong);
+}
+
+.stat__growth--down {
+  color: var(--danger);
+}
+
+.statistics__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.statistics__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.statistics__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.statistics__sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.statistics__empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.statistics__chart {
+  height: 220px;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.slot__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 13px;
+}
+
+.slot__label {
+  font-weight: 500;
+}
+
+.slot__range {
+  color: var(--text-muted);
+}
+
+.slot__value {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot__track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.slot__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  transition: width var(--duration) var(--ease);
+}

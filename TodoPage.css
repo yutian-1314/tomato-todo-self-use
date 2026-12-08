@@ -1,0 +1,227 @@
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.todo__panel,
+.todo__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.todo__lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.todo__chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+
+.todo__chip[aria-pressed='true'] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.todo__new-list,
+.todo__subtask-form {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.todo__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.todo__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.todo__input,
+.todo__select {
+  height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.todo__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo__select {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.todo__input:focus-visible,
+.todo__select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.todo__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.todo__group-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.todo__empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.todo__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.todo__item--dragging {
+  opacity: 0.5;
+}
+
+.todo__item--over {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.todo__drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 28px;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.todo__drag:active {
+  cursor: grabbing;
+}
+
+.todo__row,
+.todo__subtask {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.todo__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.todo__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo__title--done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.todo__priority,
+.todo__due,
+.todo__repeat,
+.todo__subtask-toggle {
+  flex: none;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-subtle);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+}
+
+.todo__subtask-toggle {
+  cursor: pointer;
+}
+
+.todo__priority--high,
+.todo__due--overdue {
+  background-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.todo__subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-6);
+  list-style: none;
+}
+
+.todo__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+
+.todo__remove:hover {
+  background-color: var(--border);
+  color: var(--text);
+}

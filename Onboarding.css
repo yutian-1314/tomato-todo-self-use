@@ -1,0 +1,25 @@
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.onboarding__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.onboarding__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.onboarding__dismiss {
+  align-self: flex-start;
+}
