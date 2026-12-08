@@ -27,6 +27,14 @@
   --on-level-soft: #1c1b19;
   --on-level-strong: #ffffff;
 
+  /* 饼图用的分类色 */
+  --chart-1: #7c9a82;
+  --chart-2: #c9a27e;
+  --chart-3: #8fa9b8;
+  --chart-4: #b79bb5;
+  --chart-5: #d0b56b;
+  --chart-6: #9aa38a;
+
   /* 尺寸 */
   --radius-card: 20px;
   --radius-control: 12px;
@@ -80,6 +88,13 @@
   --on-level-soft: #f2f0ec;
   --on-level-strong: #141413;
 
+  --chart-1: #8fb199;
+  --chart-2: #d8b592;
+  --chart-3: #a5bccb;
+  --chart-4: #c9aec7;
+  --chart-5: #e0c684;
+  --chart-6: #b3bba3;
+
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
   --shadow-pop: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
@@ -110,6 +125,13 @@
     --level-4: #7c9a82;
     --on-level-soft: #f2f0ec;
     --on-level-strong: #141413;
+
+    --chart-1: #8fb199;
+    --chart-2: #d8b592;
+    --chart-3: #a5bccb;
+    --chart-4: #c9aec7;
+    --chart-5: #e0c684;
+    --chart-6: #b3bba3;
 
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
     --shadow-pop: 0 6px 20px rgba(0, 0, 0, 0.45);

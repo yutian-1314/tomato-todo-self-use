@@ -54,6 +54,7 @@ test('切到统计页能看到数据卡片和图表', async ({ page }) => {
   await expect(page.getByText('今日专注')).toBeVisible();
   await expect(page.getByText('本月专注')).toBeVisible();
   await expect(page.getByText('时段分布')).toBeVisible();
+  await expect(page.getByText('任务占比')).toBeVisible();
 });
 
 test('切页时计时不中断', async ({ page }) => {

@@ -53,6 +53,38 @@ describe('Statistics', () => {
     );
   });
 
+  it('任务占比饼图显示每个任务的时长和百分比', async () => {
+    await addSession({ date: today, duration: 3600, task: '写周报', taskId: 't1' });
+    await addSession({ date: today, duration: 1800, task: '背单词', taskId: 't2' });
+
+    const { container } = render(<Statistics />);
+
+    await waitFor(() => expect(container.textContent).toContain('任务占比'));
+    const items = [...container.querySelectorAll('.pie-legend__item')];
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain('写周报');
+    expect(items[0].textContent).toContain('67%');
+    expect(items[1].textContent).toContain('背单词');
+    expect(items[1].textContent).toContain('33%');
+  });
+
+  it('任务超过 5 个时剩下的合并成「其他」', async () => {
+    for (let index = 1; index <= 6; index += 1) {
+      await addSession({
+        date: today,
+        duration: 600 * index,
+        task: `任务${index}`,
+        taskId: `t${index}`,
+      });
+    }
+
+    const { container } = render(<Statistics />);
+
+    await waitFor(() => expect(container.querySelectorAll('.pie-legend__item')).toHaveLength(6));
+    const names = [...container.querySelectorAll('.pie-legend__name')].map((el) => el.textContent);
+    expect(names[5]).toBe('其他');
+  });
+
   it('本周环比显示为百分比', async () => {
     const monday = new Date();
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));

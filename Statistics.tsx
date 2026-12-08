@@ -3,8 +3,12 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   LabelList,
+  Pie,
+  PieChart,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
@@ -13,6 +17,9 @@ import { formatDuration, formatGrowth, getStatistics, type PeriodCompletion } fr
 import { useStoredData, WATCH_SESSIONS_AND_TASKS } from './useStoredData';
 import { useTodayString } from './time';
 import './Statistics.css';
+
+/** 饼图最多分 6 块：前 5 个任务加一个「其他」 */
+const MAX_SLICES = 5;
 
 function formatRate(completion: PeriodCompletion): string {
   return completion.rate === null ? '—' : `${Math.round(completion.rate * 100)}%`;
@@ -47,6 +54,18 @@ export default function Statistics() {
   const timedMinutes = timeSlots.reduce((sum, slot) => sum + slot.minutes, 0);
   const maxTaskSeconds = byTask.reduce((max, item) => Math.max(max, item.seconds), 0);
   const interruptionTotal = interruptions.reduce((sum, item) => sum + item.count, 0);
+  const taskTotal = byTask.reduce((sum, item) => sum + item.seconds, 0);
+  const slices = [
+    ...byTask.slice(0, MAX_SLICES).map((item) => ({ name: item.title, value: item.seconds })),
+    ...(byTask.length > MAX_SLICES
+      ? [
+          {
+            name: '其他',
+            value: byTask.slice(MAX_SLICES).reduce((sum, item) => sum + item.seconds, 0),
+          },
+        ]
+      : []),
+  ];
   const growthClass =
     week.growthPercent === null || week.growthPercent === 0
       ? ''
@@ -195,6 +214,70 @@ export default function Statistics() {
           </ul>
         </section>
       )}
+
+      <section className="card statistics__section">
+        <header className="statistics__header">
+          <h2 className="statistics__title">任务占比</h2>
+          <span className="statistics__sub">
+            {taskTotal > 0 ? `共 ${formatDuration(taskTotal)}` : '暂无数据'}
+          </span>
+        </header>
+
+        {slices.length === 0 ? (
+          <p className="statistics__empty">还没有关联任务的专注记录</p>
+        ) : (
+          <>
+            <div className="statistics__pie">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={slices}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={84}
+                    paddingAngle={2}
+                    stroke="var(--surface)"
+                    strokeWidth={2}
+                    isAnimationActive={false}
+                  >
+                    {slices.map((slice, index) => (
+                      <Cell key={slice.name} fill={`var(--chart-${(index % 6) + 1})`} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value) => formatDuration(Number(value))}
+                    contentStyle={{
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 12,
+                      fontSize: 12,
+                    }}
+                    itemStyle={{ color: 'var(--text)' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            <ul className="pie-legend">
+              {slices.map((slice, index) => (
+                <li key={slice.name} className="pie-legend__item">
+                  <span
+                    className="pie-legend__dot"
+                    style={{ backgroundColor: `var(--chart-${(index % 6) + 1})` }}
+                  />
+                  <span className="pie-legend__name">{slice.name}</span>
+                  <span className="pie-legend__value">
+                    {formatDuration(slice.value)} · {Math.round((slice.value / taskTotal) * 100)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <section className="card statistics__section">
         <header className="statistics__header">
