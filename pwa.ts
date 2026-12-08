@@ -41,8 +41,10 @@ export async function promptInstall(): Promise<void> {
 export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const androidWebView = /android/i.test(navigator.userAgent) && /; wv\)/i.test(navigator.userAgent);
   return (
     iosStandalone ||
+    androidWebView ||
     (typeof window.matchMedia === 'function' &&
       window.matchMedia('(display-mode: standalone)').matches)
   );
