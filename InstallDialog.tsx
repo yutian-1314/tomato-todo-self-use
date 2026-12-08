@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CloseIcon } from './icons';
 import { isStandalone } from './pwa';
-import { getTodayDateString } from './time';
 import './InstallDialog.css';
 
 /** 放 APK 的位置：把打包好的文件放到 public/pomodoro.apk 即可 */
 const APK_URL = '/pomodoro.apk';
-const DISMISSED_KEY = 'focus_install_dismissed';
 
 type State = 'hidden' | 'apk' | 'guide';
 
@@ -15,12 +13,6 @@ export default function InstallDialog() {
 
   useEffect(() => {
     if (isStandalone()) return;
-    try {
-      // 每天最多弹一次
-      if (localStorage.getItem(DISMISSED_KEY) === getTodayDateString()) return;
-    } catch {
-      return;
-    }
 
     let alive = true;
     fetch(APK_URL, { method: 'HEAD' })
@@ -39,11 +31,6 @@ export default function InstallDialog() {
   if (state === 'hidden') return null;
 
   const dismiss = (): void => {
-    try {
-      localStorage.setItem(DISMISSED_KEY, getTodayDateString());
-    } catch {
-      // 存不进去就下次再弹
-    }
     setState('hidden');
   };
 
@@ -75,7 +62,7 @@ export default function InstallDialog() {
         )}
 
         <button type="button" className="install__later" onClick={dismiss}>
-          以后再说
+          这次先不用
         </button>
       </div>
     </div>

@@ -5,13 +5,6 @@ test.beforeEach(async ({ page }) => {
   // 每个用例都从空数据开始
   await page.evaluate(async () => {
     localStorage.clear();
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    // 安装弹窗每天弹一次，这里直接标记为已关闭
-    localStorage.setItem(
-      'focus_install_dismissed',
-      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-    );
     const open = indexedDB.open('pomodoro');
     const db = (await new Promise((resolve) => {
       open.onsuccess = () => resolve(open.result);
@@ -25,6 +18,10 @@ test.beforeEach(async ({ page }) => {
     });
   });
   await page.reload();
+  // 安装弹窗每次打开都会弹，先关掉
+  const dismiss = page.getByRole('button', { name: '这次先不用' });
+  await dismiss.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  if (await dismiss.isVisible()) await dismiss.click();
 });
 
 test('计时后保存，统计页能看到这次记录', async ({ page }) => {

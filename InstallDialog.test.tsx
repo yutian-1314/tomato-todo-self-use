@@ -35,15 +35,15 @@ describe('InstallDialog', () => {
     expect(screen.queryByRole('link', { name: /APK/ })).toBeNull();
   });
 
-  it('点「以后再说」后当天不再弹', async () => {
+  it('关掉后下次打开还会弹', async () => {
     mockApk(true);
     const { unmount } = render(<InstallDialog />);
-    fireEvent.click(await screen.findByRole('button', { name: '以后再说' }));
+    fireEvent.click(await screen.findByRole('button', { name: '这次先不用' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     unmount();
 
     render(<InstallDialog />);
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 });
