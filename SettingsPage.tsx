@@ -111,7 +111,7 @@ export default function SettingsPage({ settings, onChange }: SettingsProps) {
       ? '当前浏览器不支持通知。'
       : permission === 'denied'
         ? '通知权限被拒绝，需要在浏览器设置里重新开启。'
-        : '页面在后台或切到其他页时，计时结束会发通知。';
+        : '每次计时结束都会弹出应用内提示；开启后，切到后台还会发系统通知。';
 
   return (
     <div className="settings">

@@ -40,12 +40,13 @@ const REASON_HIDE_MS = 8000;
 export default function FocusPage({ settings, onChange, active }: FocusPageProps) {
   const handlePhaseEnd = useCallback(
     (ended: TimerPhase, next: TimerPhase | null): void => {
-      if (!settings.notificationsEnabled) return;
-      if (active && document.visibilityState === 'visible') return;
-
       const title = next === null ? '倒计时结束' : ended === 'focus' ? '专注结束' : '休息结束';
       const body =
         next === null ? '本次专注已记录' : next === 'focus' ? '回到专注吧' : '该休息一下了';
+      setPhaseNotice({ title, body });
+
+      if (!settings.notificationsEnabled) return;
+      if (active && document.visibilityState === 'visible') return;
       void showNotification(title, body);
     },
     [settings.notificationsEnabled, active]
@@ -83,6 +84,7 @@ export default function FocusPage({ settings, onChange, active }: FocusPageProps
   const today = useTodayString();
   const [lastSaved, setLastSaved] = useState('');
   const [showReasons, setShowReasons] = useState(false);
+  const [phaseNotice, setPhaseNotice] = useState<{ title: string; body: string } | null>(null);
 
   const [hours, minutes, seconds] = formattedTime.split(':');
   const todayMinutes = Math.floor(todayTotalSeconds / 60);
@@ -272,6 +274,24 @@ export default function FocusPage({ settings, onChange, active }: FocusPageProps
       </section>
 
       <TaskList activeTaskId={taskId} onStartTask={handleStartTask} />
+
+      {phaseNotice && (
+        <div
+          className="phase-notice"
+          role="dialog"
+          aria-modal="true"
+          aria-label={phaseNotice.title}
+        >
+          <div className="phase-notice__card">
+            <span className="phase-notice__eyebrow">番茄钟提醒</span>
+            <h2 className="phase-notice__title">{phaseNotice.title}</h2>
+            <p className="phase-notice__body">{phaseNotice.body}</p>
+            <button type="button" className="btn btn--primary" onClick={() => setPhaseNotice(null)}>
+              知道了
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

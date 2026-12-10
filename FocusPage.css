@@ -292,3 +292,47 @@
 .focus__notice--error {
   color: var(--danger);
 }
+
+.phase-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background-color: rgba(28, 27, 25, 0.32);
+  backdrop-filter: blur(6px);
+}
+
+.phase-notice__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 340px;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+  text-align: center;
+}
+
+.phase-notice__eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.phase-notice__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.phase-notice__body {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  color: var(--text-muted);
+}

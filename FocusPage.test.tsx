@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addSession, clearLists, clearSessions, clearTasks, getSessions } from './db';
 import FocusPage from './FocusPage';
@@ -185,9 +185,10 @@ describe('FocusPage', () => {
     });
 
     expect(showNotification).toHaveBeenCalledWith('专注结束', '该休息一下了');
+    expect(await screen.findByRole('dialog', { name: '专注结束' })).toBeTruthy();
   });
 
-  it('在前台时不发通知', async () => {
+  it('在前台时不发系统通知，但会弹出应用内提示', async () => {
     const pomodoro = {
       ...settings,
       notificationsEnabled: true,
@@ -205,5 +206,51 @@ describe('FocusPage', () => {
     });
 
     expect(showNotification).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog', { name: '专注结束' });
+    expect(screen.getByText('该休息一下了')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '知道了' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('没有开启系统通知时也会弹出结束提示', async () => {
+    const pomodoro = {
+      ...settings,
+      notificationsEnabled: false,
+      timerMode: 'pomodoro' as const,
+      focusMinutes: 1,
+    };
+    render(<FocusPage settings={pomodoro} onChange={() => {}} active />);
+
+    fireEvent.click(screen.getByRole('button', { name: '开始' }));
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(await screen.findByRole('dialog', { name: '专注结束' })).toBeTruthy();
+    expect(showNotification).not.toHaveBeenCalled();
+  });
+
+  it('倒计时结束弹出已记录的提示', async () => {
+    const countdown = {
+      ...settings,
+      timerMode: 'countdown' as const,
+      countdownMinutes: 1,
+    };
+    render(<FocusPage settings={countdown} onChange={() => {}} active />);
+
+    fireEvent.click(screen.getByRole('button', { name: '开始' }));
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(await screen.findByRole('dialog', { name: '倒计时结束' })).toBeTruthy();
+    expect(screen.getByText('本次专注已记录')).toBeTruthy();
   });
 });
