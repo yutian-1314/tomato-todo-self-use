@@ -109,6 +109,10 @@
   height: 200px;
 }
 
+.statistics__period {
+  align-self: flex-start;
+}
+
 .pie-legend {
   display: flex;
   flex-direction: column;

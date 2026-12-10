@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { CloseIcon } from './icons';
-import { addTask, readTodayTasks, removeTask, toggleTask, type Task } from './tasks';
+import { addTask, readActiveTasks, removeTask, toggleTask, type Task } from './tasks';
 import { useStoredData, WATCH_TASKS } from './useStoredData';
 import { useTodayString } from './time';
 import './TaskList.css';
@@ -17,27 +17,27 @@ const EMPTY_TASKS: Task[] = [];
 export default function TaskList({ activeTaskId, onStartTask }: TaskListProps) {
   const [title, setTitle] = useState('');
   const today = useTodayString();
-  const load = useCallback(() => readTodayTasks(today), [today]);
+  const load = useCallback(() => readActiveTasks(today), [today]);
   const tasks = useStoredData(load, EMPTY_TASKS, WATCH_TASKS);
 
   const handleAdd = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) return;
-    void addTask({ title: trimmed, dueDate: today });
+    void addTask({ title: trimmed });
     setTitle('');
   };
 
   return (
     <section className="card tasks">
-      <h2 className="tasks__title">今日任务</h2>
+      <h2 className="tasks__title">任务</h2>
 
       <form className="tasks__form" onSubmit={handleAdd}>
         <input
           className="tasks__input"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="添加一件今天要做的事"
+          placeholder="添加一件要做的事"
           aria-label="新任务"
         />
         <button type="submit" className="btn">

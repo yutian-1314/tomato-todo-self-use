@@ -143,16 +143,12 @@ export async function toggleTask(task: Task): Promise<void> {
   });
 }
 
-/** 专注页的今日任务：今天的任务，加上之前没做完的（含昨天） */
-export async function readTodayTasks(today: string): Promise<Task[]> {
+/** 专注页的长久任务：所有没做完的都一直在，已完成的只在到期当天再显示一天 */
+export async function readActiveTasks(today: string): Promise<Task[]> {
   const tasks = await getTasks();
   return tasks
-    .filter(
-      (task) =>
-        task.parentId === null &&
-        (task.dueDate === today || (!task.done && task.dueDate !== null && task.dueDate < today))
-    )
-    .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? '') || a.createdAt - b.createdAt);
+    .filter((task) => task.parentId === null && (!task.done || task.dueDate === today))
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.createdAt - b.createdAt);
 }
 
 export async function clearTasks(): Promise<void> {

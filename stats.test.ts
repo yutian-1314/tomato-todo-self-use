@@ -214,20 +214,32 @@ describe('完成率', () => {
 });
 
 describe('按任务聚合', () => {
-  it('按任务 id 合并次数和时长，按时长排序', () => {
+  it('同名任务归并成一条，不同 id 也算同一个', () => {
     const sessions: FocusSession[] = [
       { ...session('2026-12-08', 1800), task: '写周报', taskId: 't1' },
-      { ...session('2026-12-08', 600), task: '写周报', taskId: 't1' },
-      { ...session('2026-12-08', 3600), task: '背单词', taskId: 't2' },
+      { ...session('2026-12-08', 600), task: '写周报', taskId: 't2' },
+      { ...session('2026-12-08', 3600), task: '背单词', taskId: 't3' },
       session('2026-12-08', 900),
     ];
 
     const { byTask } = computeStatistics(sessions, [task({ id: 't1', title: '写周报' })], today);
 
     expect(byTask).toEqual([
-      { taskId: 't2', title: '背单词', sessions: 1, seconds: 3600, estimate: null },
+      { taskId: 't3', title: '背单词', sessions: 1, seconds: 3600, estimate: null },
       { taskId: 't1', title: '写周报', sessions: 2, seconds: 2400, estimate: null },
     ]);
+  });
+
+  it('任务名两侧的空格不影响归并', () => {
+    const sessions: FocusSession[] = [
+      { ...session('2026-12-08', 600), task: '写周报', taskId: 't1' },
+      { ...session('2026-12-08', 600), task: ' 写周报 ', taskId: 't2' },
+    ];
+
+    const { byTask } = computeStatistics(sessions, [], today);
+
+    expect(byTask).toHaveLength(1);
+    expect(byTask[0]).toMatchObject({ title: '写周报', sessions: 2, seconds: 1200 });
   });
 
   it('按任务聚合带出预计番茄数', () => {
@@ -244,6 +256,37 @@ describe('按任务聚合', () => {
     const { byTask } = computeStatistics([session('2026-12-08', 900)], [], today);
 
     expect(byTask).toEqual([]);
+  });
+});
+
+describe('任务占比周期', () => {
+  it('按日/周/月/年分别聚合', () => {
+    const sessions: FocusSession[] = [
+      { ...session('2026-12-08', 600), task: '今天', taskId: 't1' },
+      { ...session('2026-12-07', 900), task: '本周', taskId: 't2' },
+      { ...session('2026-12-01', 1200), task: '本月', taskId: 't3' },
+      { ...session('2026-11-30', 1800), task: '本年', taskId: 't4' },
+      { ...session('2025-12-31', 2400), task: '去年', taskId: 't5' },
+    ];
+
+    const { taskShare } = computeStatistics(sessions, [], today);
+
+    expect(taskShare.day.map((item) => item.title)).toEqual(['今天']);
+    expect(taskShare.week.map((item) => item.title)).toEqual(['本周', '今天']);
+    expect(taskShare.month.map((item) => item.title)).toEqual(['本月', '本周', '今天']);
+    expect(taskShare.year.map((item) => item.title)).toEqual(['本年', '本月', '本周', '今天']);
+  });
+
+  it('周期内没有关联任务的记录时为空', () => {
+    const sessions: FocusSession[] = [
+      { ...session('2026-11-30', 1800), task: '上月', taskId: 't1' },
+    ];
+
+    const { taskShare } = computeStatistics(sessions, [], today);
+
+    expect(taskShare.day).toEqual([]);
+    expect(taskShare.month).toEqual([]);
+    expect(taskShare.year.map((item) => item.title)).toEqual(['上月']);
   });
 });
 

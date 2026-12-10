@@ -78,3 +78,50 @@ test('设置页可以切换主题', async ({ page }) => {
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('任务长久保留，同名任务归并，占比按日周年切换', async ({ page }) => {
+  // 不限期的长久任务也会出现在专注页
+  await page.getByLabel('新任务').fill('长期任务：学英语');
+  await page.getByRole('button', { name: '添加' }).click();
+  await expect(page.getByRole('button', { name: '长期任务：学英语', exact: true })).toBeVisible();
+
+  const today = new Date();
+  const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  await page.evaluate(
+    async ({ todayKey, year }) => {
+      const open = indexedDB.open('pomodoro');
+      const db = (await new Promise((resolve) => {
+        open.onsuccess = () => resolve(open.result);
+      })) as IDBDatabase;
+      const transaction = db.transaction('sessions', 'readwrite');
+      const store = transaction.objectStore('sessions');
+      [
+        { id: 'a1', date: todayKey, duration: 600, task: '写周报', taskId: 't1' },
+        { id: 'a2', date: todayKey, duration: 600, task: '写周报', taskId: 't2' },
+        { id: 'a3', date: todayKey, duration: 3600, task: '背单词', taskId: 't3' },
+        { id: 'a4', date: `${year}-01-01`, duration: 1200, task: '写周报', taskId: 't4' },
+      ].forEach((record) => store.add(record));
+      await new Promise((resolve) => {
+        transaction.oncomplete = resolve;
+      });
+    },
+    { todayKey: key, year: today.getFullYear() }
+  );
+
+  await page.getByRole('button', { name: '统计' }).click();
+  await expect(page.getByText('任务占比')).toBeVisible();
+
+  // 两条不同 id 的「写周报」归并成一条
+  const legends = page.locator('.pie-legend__item');
+  await expect(legends).toHaveCount(2);
+  await expect(legends.first()).toContainText('背单词');
+  await expect(legends.nth(1)).toContainText('写周报');
+  await expect(legends.nth(1)).toContainText('20 分钟');
+
+  const periodGroup = page.getByRole('group', { name: '占比周期' });
+  await periodGroup.getByRole('button', { name: '年', exact: true }).click();
+  await expect(legends.nth(1)).toContainText('40 分钟');
+
+  await periodGroup.getByRole('button', { name: '日', exact: true }).click();
+  await expect(legends.nth(1)).toContainText('20 分钟');
+});

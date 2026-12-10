@@ -75,8 +75,12 @@ export interface Statistics {
   timeSlots: TimeSlot[];
   completion: { today: PeriodCompletion; week: PeriodCompletion; month: PeriodCompletion };
   byTask: TaskAggregate[];
+  /** 任务占比，按日/周/月/年分别聚合 */
+  taskShare: Record<TaskSharePeriod, TaskAggregate[]>;
   interruptions: InterruptionCount[];
 }
+
+export type TaskSharePeriod = 'day' | 'week' | 'month' | 'year';
 
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -128,24 +132,31 @@ function completionFor(tasks: Task[], from: string, to: string): PeriodCompletio
 
 function aggregateByTask(sessions: FocusSession[], tasks: Task[]): TaskAggregate[] {
   const titles = new Map(tasks.map((task) => [task.id, task.title]));
-  const estimates = new Map(tasks.map((task) => [task.id, task.estimate]));
+  // 同名任务归成一个，预计番茄数取最新创建的那个任务
+  const estimates = new Map<string, number | null>();
+  for (const task of [...tasks].sort((a, b) => a.createdAt - b.createdAt)) {
+    estimates.set(task.title.trim(), task.estimate);
+  }
   const groups = new Map<string, TaskAggregate>();
 
   for (const session of sessions) {
-    if (!session.task && !session.taskId) continue;
-    const key = session.taskId ?? `name:${session.task}`;
-    const existing = groups.get(key);
+    const raw =
+      session.task ?? titles.get(session.taskId ?? '') ?? (session.taskId ? '已删除的任务' : '');
+    const title = raw.trim();
+    if (!title) continue;
+
+    const existing = groups.get(title);
     if (existing) {
       existing.sessions += 1;
       existing.seconds += session.duration;
       continue;
     }
-    groups.set(key, {
+    groups.set(title, {
       taskId: session.taskId ?? null,
-      title: session.task ?? titles.get(session.taskId ?? '') ?? '已删除的任务',
+      title,
       sessions: 1,
       seconds: session.duration,
-      estimate: session.taskId ? (estimates.get(session.taskId) ?? null) : null,
+      estimate: estimates.get(title) ?? null,
     });
   }
 
@@ -225,6 +236,12 @@ export function computeStatistics(
   const timedTotal =
     slotSeconds.night + slotSeconds.morning + slotSeconds.afternoon + slotSeconds.evening;
 
+  const inRange =
+    (from: string, to: string) =>
+    (session: FocusSession): boolean =>
+      session.date >= from && session.date <= to;
+  const yearKey = `${today.getFullYear()}`;
+
   return {
     today: {
       seconds: secondsByDate[todayKey] ?? 0,
@@ -259,6 +276,21 @@ export function computeStatistics(
       month: completionFor(tasks, getTodayDateString(monthStart), getTodayDateString(monthEnd)),
     },
     byTask: aggregateByTask(sessions, tasks),
+    taskShare: {
+      day: aggregateByTask(sessions.filter(inRange(todayKey, todayKey)), tasks),
+      week: aggregateByTask(
+        sessions.filter(inRange(getTodayDateString(monday), getTodayDateString(weekEnd))),
+        tasks
+      ),
+      month: aggregateByTask(
+        sessions.filter(inRange(getTodayDateString(monthStart), getTodayDateString(monthEnd))),
+        tasks
+      ),
+      year: aggregateByTask(
+        sessions.filter(inRange(`${yearKey}-01-01`, `${yearKey}-12-31`)),
+        tasks
+      ),
+    },
     interruptions: countInterruptions(sessions),
   };
 }

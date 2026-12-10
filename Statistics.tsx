@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,13 +13,26 @@ import {
   YAxis,
 } from 'recharts';
 import { parseLocalDate } from './heatmapData';
-import { formatDuration, formatGrowth, getStatistics, type PeriodCompletion } from './stats';
+import {
+  formatDuration,
+  formatGrowth,
+  getStatistics,
+  type PeriodCompletion,
+  type TaskSharePeriod,
+} from './stats';
 import { useStoredData, WATCH_SESSIONS_AND_TASKS } from './useStoredData';
 import { useTodayString } from './time';
 import './Statistics.css';
 
 /** 饼图最多分 6 块：前 5 个任务加一个「其他」 */
 const MAX_SLICES = 5;
+
+const TASK_PERIODS: { value: TaskSharePeriod; label: string }[] = [
+  { value: 'day', label: '日' },
+  { value: 'week', label: '周' },
+  { value: 'month', label: '月' },
+  { value: 'year', label: '年' },
+];
 
 function formatRate(completion: PeriodCompletion): string {
   return completion.rate === null ? '—' : `${Math.round(completion.rate * 100)}%`;
@@ -35,6 +48,7 @@ export default function Statistics() {
   const today = useTodayString();
   const load = useCallback(() => getStatistics(parseLocalDate(today)), [today]);
   const data = useStoredData(load, null, WATCH_SESSIONS_AND_TASKS);
+  const [taskPeriod, setTaskPeriod] = useState<TaskSharePeriod>('week');
 
   // 挂载后才读存储，服务端和首次客户端渲染保持一致
   if (!data) return null;
@@ -49,19 +63,21 @@ export default function Statistics() {
     timeSlots,
     completion,
     byTask,
+    taskShare,
     interruptions,
   } = data;
   const timedMinutes = timeSlots.reduce((sum, slot) => sum + slot.minutes, 0);
   const maxTaskSeconds = byTask.reduce((max, item) => Math.max(max, item.seconds), 0);
   const interruptionTotal = interruptions.reduce((sum, item) => sum + item.count, 0);
-  const taskTotal = byTask.reduce((sum, item) => sum + item.seconds, 0);
+  const share = taskShare[taskPeriod];
+  const taskTotal = share.reduce((sum, item) => sum + item.seconds, 0);
   const slices = [
-    ...byTask.slice(0, MAX_SLICES).map((item) => ({ name: item.title, value: item.seconds })),
-    ...(byTask.length > MAX_SLICES
+    ...share.slice(0, MAX_SLICES).map((item) => ({ name: item.title, value: item.seconds })),
+    ...(share.length > MAX_SLICES
       ? [
           {
             name: '其他',
-            value: byTask.slice(MAX_SLICES).reduce((sum, item) => sum + item.seconds, 0),
+            value: share.slice(MAX_SLICES).reduce((sum, item) => sum + item.seconds, 0),
           },
         ]
       : []),
@@ -223,6 +239,20 @@ export default function Statistics() {
           </span>
         </header>
 
+        <div className="segmented statistics__period" role="group" aria-label="占比周期">
+          {TASK_PERIODS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              className="segmented__item"
+              aria-pressed={taskPeriod === value}
+              onClick={() => setTaskPeriod(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {slices.length === 0 ? (
           <p className="statistics__empty">还没有关联任务的专注记录</p>
         ) : (
@@ -292,7 +322,7 @@ export default function Statistics() {
         ) : (
           <ul className="slots">
             {byTask.map((item) => (
-              <li key={item.taskId ?? item.title} className="slot">
+              <li key={item.title} className="slot">
                 <div className="slot__head">
                   <span className="slot__label">{item.title}</span>
                   <span className="slot__value">

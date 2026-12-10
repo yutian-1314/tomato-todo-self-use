@@ -1,4 +1,4 @@
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addSession, clearSessions, clearTasks } from './db';
 import Statistics from './Statistics';
@@ -83,6 +83,49 @@ describe('Statistics', () => {
     await waitFor(() => expect(container.querySelectorAll('.pie-legend__item')).toHaveLength(6));
     const names = [...container.querySelectorAll('.pie-legend__name')].map((el) => el.textContent);
     expect(names[5]).toBe('其他');
+  });
+
+  it('同名任务在占比里归并成一条', async () => {
+    await addSession({ date: today, duration: 600, task: '写周报', taskId: 't1' });
+    await addSession({ date: today, duration: 600, task: '写周报', taskId: 't2' });
+
+    const { container } = render(<Statistics />);
+
+    await waitFor(() => expect(container.querySelectorAll('.pie-legend__item')).toHaveLength(1));
+    expect(container.querySelector('.pie-legend__item')?.textContent).toContain('20 分钟');
+  });
+
+  it('任务占比支持日/周/月/年切换', async () => {
+    await addSession({ date: today, duration: 600, task: '今天', taskId: 't1' });
+    await addSession({
+      date: `${today.slice(0, 4)}-01-01`,
+      duration: 3600,
+      task: '年初',
+      taskId: 't2',
+    });
+
+    const { container } = render(<Statistics />);
+
+    await waitFor(() =>
+      expect(container.querySelector('.pie-legend__name')?.textContent).toBe('今天')
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^年$/ }));
+
+    await waitFor(() =>
+      expect(
+        [...container.querySelectorAll('.pie-legend__name')].map((el) => el.textContent)
+      ).toContain('年初')
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^日$/ }));
+
+    await waitFor(() =>
+      expect(
+        [...container.querySelectorAll('.pie-legend__name')].map((el) => el.textContent)
+      ).not.toContain('年初')
+    );
+    expect(container.querySelector('.pie-legend__name')?.textContent).toBe('今天');
   });
 
   it('本周环比显示为百分比', async () => {

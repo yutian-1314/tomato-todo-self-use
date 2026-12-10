@@ -1,8 +1,12 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "zone.qoder.pomodoro_focus_timer_e9hqcglkzyj.twa",
-        "sha256_cert_fingerprints": ["4B:67:E6:D7:CC:D4:CF:1D:FF:DB:5F:1A:C7:04:74:47:79:AC:47:17:6B:E6:7E:53:B6:65:CB:F2:CA:96:77:C4"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "zone.qoder.pomodoro_focus_timer_e9hqcglkzyj.twa",
+      "sha256_cert_fingerprints": [
+        "4B:67:E6:D7:CC:D4:CF:1D:FF:DB:5F:1A:C7:04:74:47:79:AC:47:17:6B:E6:7E:53:B6:65:CB:F2:CA:96:77:C4"
+      ]
+    }
+  }
+]

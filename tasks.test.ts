@@ -6,7 +6,7 @@ import {
   nextDueDate,
   readLists,
   readTasks,
-  readTodayTasks,
+  readActiveTasks,
   removeList,
   removeTask,
   toggleTask,
@@ -76,16 +76,24 @@ describe('任务', () => {
     expect(await readTasks()).toHaveLength(1);
   });
 
-  it('今日任务包含今天和之前没做完的', async () => {
-    await addTask({ title: '今天的', dueDate: '2026-12-08' });
-    await addTask({ title: '昨天的', dueDate: '2026-12-07' });
-    await addTask({ title: '前天已完成的', dueDate: '2026-12-06' });
+  it('长久任务：未完成的一直显示，已完成的只在到期当天显示', async () => {
+    await addTask({ title: '不限期的' });
+    await addTask({ title: '未来的', dueDate: '2026-12-20' });
+    await addTask({ title: '昨天到期的', dueDate: '2026-12-07' });
+    await addTask({ title: '今天完成的', dueDate: '2026-12-08' });
+    await addTask({ title: '前天完成的', dueDate: '2026-12-06' });
     const tasks = await readTasks();
-    await toggleTask(tasks.find((task) => task.title === '前天已完成的')!);
+    await toggleTask(tasks.find((task) => task.title === '今天完成的')!);
+    await toggleTask(tasks.find((task) => task.title === '前天完成的')!);
 
-    const todayTasks = await readTodayTasks('2026-12-08');
+    const active = await readActiveTasks('2026-12-08');
 
-    expect(todayTasks.map((task) => task.title).sort()).toEqual(['今天的', '昨天的']);
+    expect(active.map((task) => task.title).sort()).toEqual([
+      '不限期的',
+      '今天完成的',
+      '昨天到期的',
+      '未来的',
+    ]);
   });
 });
 
